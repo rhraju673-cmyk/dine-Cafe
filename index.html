@@ -333,14 +333,16 @@ label.f.bad input{box-shadow:inset 0 0 0 1px #f2a08f;animation:shake .4s}
 .bph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
 .bph.on{opacity:1;transform:scale(1)}
 .bshade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,9,7,.92),rgba(13,9,7,.2) 45%,rgba(13,9,7,0) 70%)}
-.bcup{position:absolute;right:22px;bottom:22px;width:74px;height:200px;border-radius:8px 8px 22px 22px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.06);overflow:hidden}
-.bcup::after{content:"";position:absolute;top:8px;bottom:12px;left:8px;width:6px;border-radius:4px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}
-.bcupin{position:absolute;inset:0;display:flex;flex-direction:column-reverse}
-.bcupin i{display:block;transition:height .8s cubic-bezier(.4,0,.2,1),background .6s}
-.bicecubes i{position:absolute;width:24px;height:24px;border-radius:5px;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.7);opacity:0;transform:translateY(-120px);transition:opacity .4s,transform .7s cubic-bezier(.3,1.4,.5,1)}
-.bicecubes i:nth-child(1){left:8px;bottom:30%}.bicecubes i:nth-child(2){left:38px;bottom:48%}.bicecubes i:nth-child(3){left:20px;bottom:64%}
-.bicecubes.on i{opacity:1;transform:rotate(14deg)}.bicecubes.on i:nth-child(2){transform:rotate(-12deg)}
-.binfo{position:absolute;left:24px;right:120px;bottom:22px}
+.bart{position:absolute;right:14px;bottom:14px;width:clamp(150px,38%,230px);aspect-ratio:2/3;border-radius:22px;background:radial-gradient(70% 60% at 50% 45%,rgba(60,40,28,.75),rgba(13,9,7,.82));box-shadow:inset 0 0 0 1px rgba(243,234,220,.12)}
+.bart svg{width:100%;height:100%;display:block;overflow:visible}
+.bart .stm path{fill:none;stroke:rgba(255,248,238,.75);stroke-width:3;stroke-linecap:round;opacity:0;transform-box:fill-box;animation:rise 2.8s ease-in infinite}
+.bart .stm path:nth-child(2){animation-delay:.9s}.bart .stm path:nth-child(3){animation-delay:1.8s}
+.bart .cube{transform-box:fill-box;transform-origin:center;animation:cubein .7s cubic-bezier(.3,1.4,.5,1) both}
+.bart .drop{animation:dew 3.5s ease-in-out infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(10px) scaleY(.8)}30%{opacity:.85}100%{opacity:0;transform:translateY(-26px) scaleY(1.15)}}
+@keyframes cubein{from{transform:translateY(-120px) rotate(-30deg);opacity:0}}
+@keyframes dew{50%{opacity:.25}}
+.binfo{position:absolute;left:24px;right:calc(clamp(150px,38%,230px) + 28px);bottom:22px}
 .blist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .blist li{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;animation:slidein .4s both}
 .blist b{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
@@ -485,13 +487,13 @@ label.f.bad input{box-shadow:inset 0 0 0 1px #f2a08f;animation:shake .4s}
 
 <section class="band" id="build">
   <div class="wrap">
-    <div class="mhead" data-rv><div><div class="eb rv">Make your coffee</div><h2 class="h2"><span class="ln"><span>Build your</span></span><span class="ln"><span><em>own cup.</em></span></span></h2></div><p class="lede rv d1">Pick a base, size, milk, syrup and topping. The photo changes to the closest drink, the cup shows every layer in its real colour, and the price updates as you go.</p></div>
+    <div class="mhead" data-rv><div><div class="eb rv">Make your coffee</div><h2 class="h2"><span class="ln"><span>Build your</span></span><span class="ln"><span><em>own cup.</em></span></span></h2></div><p class="lede rv d1">Pick a base, size, milk, syrup and topping. The photo changes to the closest drink, the cup shows your exact drink: steam when hot, ice when cold, and every topping, and the price updates as you go.</p></div>
     <div class="bld">
       <div class="bvis" id="bvis">
         <img class="bph on" id="bphA" src="img/lat1.jpg" alt="">
         <img class="bph" id="bphB" alt="">
         <div class="bshade"></div>
-        <div class="bcup" aria-hidden="true"><div class="bcupin" id="bcup"></div><div class="bicecubes" id="bicecubes"><i></i><i></i><i></i></div></div>
+        <div class="bart" id="bart" aria-hidden="true"></div>
         <div class="binfo"><div class="eb">In your cup</div><ul class="blist" id="blist"></ul></div>
       </div>
       <div class="bctl">
@@ -1087,7 +1089,7 @@ function bName(){
 const RC={esp:['Espresso','linear-gradient(#5a2f17,#24110a)'],crema:['Crema','#b9773b'],cold:['Cold brew','linear-gradient(#5e341a,#341b0d)'],
   Whole:['Whole milk','linear-gradient(#f4ead9,#e9dcc6)'],Oat:['Oat milk','linear-gradient(#efe0c4,#e1cba5)'],Almond:['Almond milk','linear-gradient(#f2e6d3,#e6d4b8)'],
   Vanilla:['Vanilla syrup','#e8d08f'],Caramel:['Caramel syrup','#b96e25'],Hazelnut:['Hazelnut syrup','#8c5a2f'],Cinnamon:['Cinnamon syrup','#a8572a'],
-  foam:['Milk foam','#fbf5ec'],cream:['Whipped cream','#fffcf6'],cocoa:['Cocoa dust','#4b2614'],ice:['Ice','rgba(220,235,245,.85)']};
+  foam:['Milk foam','#fbf5ec'],cream:['Whipped cream','#fffcf6'],cocoa:['Cocoa dust','#4b2614'],ice:['Ice','rgba(220,235,245,.85)'],steam:['Served hot','radial-gradient(#fff,#d9cfc2)'],sugar:['Sugar','#fbfaf7'],honey:['Honey','#e0a532']};
 function bPhoto(){
   const base=bv('base'),milk=bv('milk')!=='No milk',ice=bv('temp')==='Iced',top=bv('top'),syr=bv('syrup');
   if(base==='Cold brew')return milk?'ice3':'cb3';
@@ -1099,24 +1101,75 @@ function bPhoto(){
   if(top==='Milk foam')return 'cap1';
   return base==='Double espresso'?'eu-flatwhite':'lat1';
 }
+const SYRC={Vanilla:'#e7cf8f',Caramel:'#b5691f',Hazelnut:'#86532a',Cinnamon:'#a5542a'};
+const MIXC={Whole:'#b58457',Oat:'#b38b60',Almond:'#ba9068'};
+function cupSVG(){
+  const base=bv('base'),milkN=bv('milk'),milk=milkN!=='No milk',syr=bv('syrup'),ice=bv('temp')==='Iced',top=bv('top'),sw=bv('sweet');
+  const sc=[.82,.91,1][BB.size];
+  const G=ice?{x1:54,x2:146,y1:58,bx1:63,bx2:137,y2:262}:{x1:44,x2:156,y1:116,bx1:55,bx2:145,y2:252};
+  const halfAt=y=>{const t=(y-G.y1)/(G.y2-G.y1);return [G.x1+(G.bx1-G.x1)*t,G.x2+(G.bx2-G.x2)*t]};
+  const inner=`M${G.x1} ${G.y1}L${G.bx1} ${G.y2-12}Q${G.bx1+1} ${G.y2} ${G.bx1+13} ${G.y2}H${G.bx2-13}Q${G.bx2-1} ${G.y2} ${G.bx2} ${G.y2-12}L${G.x2} ${G.y1}Z`;
+  const H=G.y2-G.y1,surf=G.y1+H*(top==='Whipped cream'?.05:.09),fillH=G.y2-surf;
+  /* layers bottom to top: [colour, share] */
+  const L=[];
+  if(syr!=='None')L.push([SYRC[syr],.07]);
+  if(ice){
+    if(milk){L.push(['#efe6d8',.42],['#d7b994',.12],[base==='Cold brew'?'#6b3f1f':'#5a3018',.39])}
+    else L.push([base==='Cold brew'?'#5b2f12':'#3a1c0c',.93]);
+    if(top==='Milk foam'||top==='Cocoa dust'&&milk)L.push(['#f4ede3',.14]);
+  }else{
+    const mix=base==='Cold brew'?'#8a5a36':base==='Double espresso'?'#9e6b40':MIXC[milkN];
+    if(milk)L.push([mix,.86]);else L.push([base==='Cold brew'?'#4a2611':'#2c140a',.86],['#b97a40',.07]);
+    if(top==='Milk foam'||(top==='Cocoa dust'&&milk)||(milk&&top==='None'))L.push(['#f3e7d4',top==='Milk foam'?.2:.1]);
+  }
+  const tot=L.reduce((a,x)=>a+x[1],0);let y=G.y2,rects='',defs='';
+  L.forEach(([c,f],i)=>{const h=fillH*f/tot;y-=h;rects+=`<rect x="0" y="${(y-.5).toFixed(1)}" width="200" height="${(h+1).toFixed(1)}" fill="${c}"/>`;
+    if(i<L.length-1){const n=L[i+1][0];defs+=`<linearGradient id="bl${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${n}"/></linearGradient>`;rects+=`<rect x="0" y="${(y-5).toFixed(1)}" width="200" height="10" fill="url(#bl${i})"/>`}});
+  const [sx1,sx2]=halfAt(surf),topC=L[L.length-1][0];
+  let o=`<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="cin"><path d="${inner}"/></clipPath>${defs}<radialGradient id="wc" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fffefa"/><stop offset="1" stop-color="#eadfcd"/></radialGradient><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".8" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/></linearGradient></defs>`;
+  o+=`<g transform="translate(100 272) scale(${sc}) translate(-100 -272)">`;
+  /* ground: saucer or coaster */
+  o+=ice?`<ellipse cx="100" cy="270" rx="62" ry="9" fill="#2a1b12"/><ellipse cx="100" cy="267" rx="60" ry="8" fill="#5a3b26"/>`:`<ellipse cx="100" cy="266" rx="84" ry="13" fill="#d6cdbf"/><ellipse cx="100" cy="262" rx="84" ry="12" fill="#f1ebe1"/><ellipse cx="100" cy="261" rx="54" ry="7" fill="#e2d9cb"/>`;
+  /* sugar or honey beside the cup */
+  const nc=sw==='1 sugar'?1:sw==='2 sugars'?2:0;
+  for(let k=0;k<nc;k++)o+=`<g class="cube" style="animation-delay:${k*.12}s"><rect x="${ice?150+k*15:154+k*14}" y="${ice?252:250}" width="12" height="11" rx="2" fill="#fbfaf6" stroke="#d8d2c8"/><rect x="${ice?150+k*15:154+k*14}" y="${ice?252:250}" width="12" height="4" rx="2" fill="#fff"/></g>`;
+  if(sw==='Honey')o+=`<g class="cube"><path d="M150 262 L178 226" stroke="#9a6a3a" stroke-width="3" stroke-linecap="round"/><ellipse cx="180" cy="222" rx="8" ry="10" fill="#e0a532"/><path d="M174 216h12M173 222h14M174 228h12" stroke="#b97f1d" stroke-width="1.5"/><path d="M180 232q1 8 -2 14" stroke="#e0a532" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
+  /* handle for the hot glass mug */
+  if(!ice)o+=`<path d="M152 140 h10 a24 24 0 0 1 0 48 h-12" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="7"/><path d="M152 140 h10 a24 24 0 0 1 0 48 h-12" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="13"/>`;
+  /* liquid */
+  o+=`<g clip-path="url(#cin)">${rects}`;
+  if(syr!=='None')for(let k=0;k<4;k++){const xx=G.x1+10+k*((G.x2-G.x1-20)/3);o+=`<path d="M${xx} ${surf+2} q-4 ${fillH*.25} 2 ${fillH*.45} q4 ${fillH*.18} -1 ${fillH*.3}" stroke="${SYRC[syr]}" stroke-width="3" fill="none" opacity=".75"/>`}
+  if(ice){const cb=[[0,.12,-12],[34,.2,14],[12,.36,24],[44,.48,-8],[4,.6,10]];cb.forEach(([dx,ty,r],k)=>{const yy=surf+fillH*ty-14,xx=G.x1+14+dx;o+=`<g class="cube" style="animation-delay:${k*.08}s"><rect x="${xx}" y="${yy}" width="30" height="28" rx="5" transform="rotate(${r} ${xx+15} ${yy+14})" fill="rgba(255,255,255,.26)" stroke="rgba(255,255,255,.75)" stroke-width="1.2"/><rect x="${xx+5}" y="${yy+4}" width="9" height="5" rx="2" transform="rotate(${r} ${xx+15} ${yy+14})" fill="rgba(255,255,255,.6)"/></g>`})}
+  o+=`</g>`;
+  /* liquid surface */
+  o+=`<ellipse cx="100" cy="${surf}" rx="${(sx2-sx1)/2}" ry="5" fill="${topC}"/><ellipse cx="100" cy="${surf}" rx="${(sx2-sx1)/2}" ry="5" fill="#fff" opacity=".12"/>`;
+  if(!ice&&milk&&top!=='Cocoa dust'&&top!=='Whipped cream')o+=`<path d="M100 ${surf-3} c-8 -1 -12 3 -10 5 c2 2 8 1 10 -1 c2 2 8 3 10 1 c2 -2 -2 -6 -10 -5z" fill="${MIXC[milkN]}" opacity=".85"/>`;
+  if(top==='Cocoa dust'){let d='';for(let k=0;k<46;k++){const a=k*2.399,r=Math.sqrt(k/46);d+=`<circle cx="${(100+Math.cos(a)*r*(sx2-sx1)/2*.92).toFixed(1)}" cy="${(surf+Math.sin(a)*r*4.2).toFixed(1)}" r="${(.9+(k%3)*.35).toFixed(2)}"/>`}o+=`<g fill="#4a2512">${d}</g>`}
+  if(top==='Whipped cream'){const w=(sx2-sx1)/2-4;o+=`<path d="M${100-w} ${surf+2} C${100-w} ${surf-26} ${100-w*.5} ${surf-44} 100 ${surf-50} C${100+w*.5} ${surf-44} ${100+w} ${surf-26} ${100+w} ${surf+2} Z" fill="url(#wc)"/><path d="M${100-w*.7} ${surf-8} q${w*.7} -16 ${w*1.4} 0 M${100-w*.45} ${surf-26} q${w*.45} -12 ${w*.9} 0 M${100-w*.15} ${surf-42} q${w*.15} -6 ${w*.3} 0" stroke="#dccfb9" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    if(syr!=='None')o+=`<path d="M${100-w*.8} ${surf-12} l${w*.3} -14 l${w*.3} 12 l${w*.3} -18 l${w*.3} 14 l${w*.3} -10" stroke="${SYRC[syr]}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
+  /* glass body and shine */
+  o+=`<path d="${inner}" fill="url(#gl)" stroke="rgba(255,255,255,.62)" stroke-width="3" stroke-linejoin="round"/><path d="M${G.x1+9} ${G.y1+12} L${G.bx1+6} ${G.y2-20}" stroke="rgba(255,255,255,.45)" stroke-width="4" stroke-linecap="round"/><ellipse cx="100" cy="${G.y1}" rx="${(G.x2-G.x1)/2}" ry="4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`;
+  if(ice){o+=`<path d="M118 ${G.y1-34} L106 ${G.y2-40}" stroke="#c9a27a" stroke-width="7" stroke-linecap="round"/><path d="M118 ${G.y1-34} L114 ${G.y1-12}" stroke="#e6d3b8" stroke-width="7" stroke-linecap="round"/>`;
+    [[66,120],[134,150],[72,190],[130,210],[90,236],[140,100]].forEach(([dx,dy],k)=>o+=`<circle class="drop" style="animation-delay:${k*.5}s" cx="${dx}" cy="${dy}" r="${1.6+(k%2)}" fill="rgba(255,255,255,.55)"/>`)}
+  else{const st=surf-(top==='Whipped cream'?56:14);o+=`<g class="stm"><path d="M84 ${st} c-8 -12 8 -18 0 -32"/><path d="M100 ${st-4} c-8 -12 8 -18 0 -34"/><path d="M116 ${st} c-8 -12 8 -18 0 -32"/></g>`}
+  o+=`</g></svg>`;
+  return o;
+}
 let bShown='lat1',bFlip=false;
 function renderBuild(pour){
   const base=bv('base'),milkN=bv('milk'),milk=milkN!=='No milk',syr=bv('syrup'),ice=bv('temp')==='Iced',top=bv('top');
-  const L=[];
-  if(base==='Cold brew')L.push(['cold',milk?42:72]);else{L.push(['esp',base==='Double espresso'?(milk?26:34):(milk?16:22)]);if(!milk)L.push(['crema',6])}
-  if(syr!=='None')L.push([syr,7]);
-  if(milk)L.push([milkN,base==='Cold brew'?30:44]);
-  if(top==='Milk foam')L.push(['foam',12]);
-  if(top==='Whipped cream')L.push(['cream',16]);
-  if(top==='Cocoa dust')L.push([milk?'foam':'crema',8],['cocoa',3]);
-  const hs=[.78,.9,1][BB.size];
-  $('bcup').innerHTML=L.map(([k,h])=>`<i style="height:${h*hs}%;background:${RC[k][1]}"></i>`).join('');
-  $('bicecubes').classList.toggle('on',ice);
-  const named=[...L.map(([k])=>k),...(ice?['ice']:[])].filter((k,i,a)=>a.indexOf(k)===i).reverse();
-  $('blist').innerHTML=named.map((k,i)=>`<li style="animation-delay:${i*50}ms"><b style="background:${RC[k][1]}"></b>${RC[k][0]}</li>`).join('');
+  const sw=bv('sweet');
+  $('bart').innerHTML=cupSVG();
+  const named=[];
+  if(ice)named.push('ice');else named.push('steam');
+  if(top==='Whipped cream')named.push('cream');if(top==='Milk foam')named.push('foam');if(top==='Cocoa dust')named.push('cocoa');
+  if(base==='Cold brew')named.push('cold');else named.push('esp');
+  if(milk)named.push(milkN);if(syr!=='None')named.push(syr);
+  if(sw==='Honey')named.push('honey');else if(sw!=='No sugar')named.push('sugar');
+  $('blist').innerHTML=named.map((k,i)=>`<li style="animation-delay:${i*50}ms"><b style="background:${RC[k][1]}"></b>${k==='sugar'?sw.replace('sugar','sugar cube').replace('sugars','sugar cubes'):k==='esp'&&base==='Double espresso'?'Double espresso':RC[k][0]}</li>`).join('');
   const ph=bPhoto();
   if(ph!==bShown){bShown=ph;bFlip=!bFlip;const on=$(bFlip?'bphB':'bphA'),off=$(bFlip?'bphA':'bphB');on.src=`img/${ph}.jpg`;on.alt=bName();
-    const go=()=>{on.classList.add('on');off.classList.remove('on')};on.complete?go():on.onload=go}
+    const want=ph,go=()=>{if(bShown!==want)return;on.classList.add('on');off.classList.remove('on')};on.onload=null;on.complete&&on.naturalWidth?go():on.onload=go}
   $('bname2').textContent=bName();
   $('bmeta').textContent=[bv('sweet'),ice?'over ice':'served hot',bv('size')].join(' · ');
   $('bprice').textContent=usd(bPrice());
