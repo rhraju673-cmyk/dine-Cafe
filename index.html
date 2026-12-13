@@ -11,6 +11,7 @@
 <style>
 :root{--bg:#0D0907;--bg2:#15100C;--card:#1B1410;--ink:#F3EADC;--mute:rgba(243,234,220,.64);--line:rgba(243,234,220,.14);--acc:#D9AE84;--acc2:#B9825A;--ok:#8FD19E;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
 html,body{background:var(--bg);color:var(--ink)}
 body{font:16px/1.6 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 html.lenis,html.lenis body{height:auto}
@@ -260,6 +261,23 @@ footer{padding:90px 0 40px;border-top:1px solid var(--line);overflow:hidden}
 .cempty{padding:50px 0;text-align:center;color:var(--mute)}
 .cempty b{display:block;font:400 34px/1.1 "Instrument Serif",Georgia,serif;color:var(--ink);margin-bottom:8px}
 .cfoot{padding:20px 24px 26px;border-top:1px solid var(--line)}
+.panes{flex:1;min-height:0;position:relative;overflow:hidden}
+.pane{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform .55s cubic-bezier(.7,0,.2,1),opacity .4s}
+#pane2{transform:translateX(100%);opacity:0}
+#cart.step2 #pane1{transform:translateX(-30%);opacity:0;pointer-events:none}
+#cart.step2 #pane2{transform:none;opacity:1}
+.chead .back{visibility:hidden;margin-right:8px}
+#cart.step2 .chead .back{visibility:visible}
+.chead h3{flex:1}
+.cform{flex:1;overflow:auto;padding:18px 24px 6px}
+.fh{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:600;margin:6px 0 12px}
+.otype{margin-bottom:22px}.otype button{flex:1}
+label.f em{font-style:normal;text-transform:none;letter-spacing:0;opacity:.7;font-weight:500}
+label.f.bad input{box-shadow:inset 0 0 0 1px #f2a08f;animation:shake .4s}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin:4px 0 14px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.tline{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-bottom:6px}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
 .tot b{font:400 36px/1 "Instrument Serif",Georgia,serif}
 .cfoot .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -334,10 +352,21 @@ footer{padding:90px 0 40px;border-top:1px solid var(--line);overflow:hidden}
 /* order modal */
 .mod{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;background:rgba(6,4,3,.78);opacity:0;pointer-events:none;transition:opacity .4s}
 .mod.open{opacity:1;pointer-events:auto}
-.ord{width:min(440px,100%);perspective:1600px}
+.ord{width:min(480px,100%);perspective:1600px}
 .ord .in3{display:grid;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.6,0,.2,1)}
 .ord.flipped .in3{transform:rotateY(180deg)}
-.ord .face{min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ord .face{min-height:440px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ord .face.back{justify-content:flex-start}
+.rcpt{width:100%;text-align:left;margin:0 0 22px;padding:18px 0 0;border-top:1px dashed var(--line)}
+.rcpt h4{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:600;margin:0 0 8px}
+.rcpt dl{margin:0 0 16px}
+.rcpt dl div{display:flex;justify-content:space-between;gap:14px;padding:5px 0;font-size:14px}
+.rcpt dt{color:var(--mute)}.rcpt dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.rcpt ul{list-style:none;margin:0 0 12px;padding:0}
+.rcpt li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rcpt li small{display:block;color:var(--mute);font-size:12px}
+.osum .grand{border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+.osum .grand dt,.osum .grand dd{color:var(--ink);font-weight:700;font-size:16px}
 .ord .face.back{align-items:center}
 .brew{width:150px;height:150px;margin-bottom:20px}
 .brew .o{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
@@ -533,13 +562,36 @@ footer{padding:90px 0 40px;border-top:1px solid var(--line);overflow:hidden}
 
 <div class="ov" id="ov"></div>
 <aside id="cart" aria-label="Your order">
-  <div class="chead"><h3>Your order</h3><button class="x" id="cx" aria-label="Close">×</button></div>
-  <div class="clist" id="clist"></div>
-  <div class="cfoot">
-    <div class="tot"><span>Total</span><b id="tot">$0.00</b></div>
-    <div class="row2"><label class="f">Name<input id="on" autocomplete="given-name"></label><label class="f">Pick up<select id="ot"></select></label></div>
-    <div class="err" id="oerr" role="alert"></div>
-    <button class="btn" id="ogo">Place order</button>
+  <div class="chead"><button class="x back" id="cback" aria-label="Back to your order">←</button><h3 id="ctitle">Your order</h3><button class="x" id="cx" aria-label="Close">×</button></div>
+  <div class="panes">
+    <div class="pane" id="pane1">
+      <div class="clist" id="clist"></div>
+      <div class="cfoot">
+        <div class="tot"><span>Subtotal</span><b id="tot">$0.00</b></div>
+        <button class="btn" id="cnext">Checkout <svg viewBox="0 0 22 12"><path d="M0 6h20M15 1l5 5-5 5"/></svg></button>
+      </div>
+    </div>
+    <div class="pane" id="pane2">
+      <div class="cform">
+        <h4 class="fh">How would you like it?</h4>
+        <div class="seg otype" id="otype"><button data-t="pickup" aria-pressed="true">Pick up</button><button data-t="dinein" aria-pressed="false">Dine in</button><button data-t="delivery" aria-pressed="false">Delivery</button></div>
+        <h4 class="fh">Your details</h4>
+        <label class="f">Full name<input id="on" autocomplete="name"></label>
+        <div class="row2"><label class="f">Phone<input id="oph" type="tel" autocomplete="tel" inputmode="tel"></label><label class="f"><span>Email <em>optional</em></span><input id="oem" type="email" autocomplete="email"></label></div>
+        <div id="oaddr" hidden><label class="f">Delivery address<input id="oad" autocomplete="street-address"></label><div class="row2"><label class="f"><span>Apt, floor <em>optional</em></span><input id="oapt"></label><label class="f">Postcode<input id="opc" autocomplete="postal-code"></label></div></div>
+        <div id="otbl" hidden><label class="f"><span>Table number <em>optional</em></span><input id="otn" inputmode="numeric"></label></div>
+        <label class="f"><span id="otl">Pick up time</span><select id="ot"></select></label>
+        <label class="f"><span>Note for the barista <em>optional</em></span><input id="ono" placeholder="Extra hot, no lid, allergy info…"></label>
+        <label class="chk"><input type="checkbox" id="orem" checked> Remember my details on this device</label>
+      </div>
+      <div class="cfoot">
+        <div class="tline"><span>Subtotal</span><span id="t2sub"></span></div>
+        <div class="tline" id="tdel" hidden><span>Delivery</span><span>$3.99</span></div>
+        <div class="tot"><span>Total</span><b id="t2tot"></b></div>
+        <div class="err" id="oerr" role="alert"></div>
+        <button class="btn" id="ogo">Place order</button>
+      </div>
+    </div>
   </div>
 </aside>
 
@@ -563,6 +615,11 @@ footer{padding:90px 0 40px;border-top:1px solid var(--line);overflow:hidden}
         <div class="bigname" id="oname"></div>
         <div id="odet" style="color:var(--mute)"></div>
         <div class="code" id="ocode"></div>
+        <div class="rcpt">
+          <h4>Customer</h4><dl id="ocust"></dl>
+          <h4>Items</h4><ul id="oitems"></ul>
+          <dl id="osum" class="osum"></dl>
+        </div>
         <button class="btn" id="odone">Lovely, thanks</button>
         <p style="font-size:12px;color:var(--mute);margin-top:18px">Demo only: nothing is sent or paid.</p>
       </div>
@@ -942,7 +999,7 @@ function renderCart(){
   const cn=$('cnt');cn.textContent=n;cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump');
   $('tot').textContent=usd(t);
   $('clist').innerHTML=cart.length?cart.map((c,i)=>{const ot=c.id==='custom'?(c.d||''):optText(c.o);return `<div class="ci"><img src="img/${imgOf(c)}.jpg" alt=""><div><b>${esc(labelOf(c))}</b>${ot?`<small class="opt">${esc(ot)}</small>`:''}<small>${usd(priceOf(c))} each</small></div><div class="q"><button data-d="${i}" aria-label="One less">−</button><span>${c.q}</span><button data-p="${i}" aria-label="One more">+</button></div></div>`}).join(''):`<div class="cempty"><b>Nothing here yet.</b>Add a coffee and something sweet from the menu.</div>`;
-  $('ogo').disabled=!cart.length;
+  $('cnext').disabled=!cart.length;if(!cart.length)step(1);
 }
 $('clist').addEventListener('click',e=>{const d=e.target.dataset;if(d.p!=null)cart[d.p].q++;else if(d.d!=null){if(!--cart[d.d].q)cart.splice(d.d,1)}else return;save()});
 const openCart=o=>{$('cart').classList.toggle('open',o);$('ov').classList.toggle('open',o);if(lenis)o?lenis.stop():lenis.start()};
@@ -951,17 +1008,46 @@ $('cx').addEventListener('click',()=>openCart(false));
 $('ov').addEventListener('click',()=>openCart(false));
 addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false)});
 (()=>{const o=[];const d=new Date();let m=Math.ceil((d.getHours()*60+d.getMinutes()+15)/15)*15;for(let i=0;i<8;i++,m+=15){const h=Math.floor(m/60)%24,mm=m%60;o.push(`${h%12||12}:${String(mm).padStart(2,'0')} ${h<12?'am':'pm'}`)}$('ot').innerHTML=o.map((t,i)=>`<option>${i?t:'As soon as possible'}</option>`).join('')})();
+let OT='pickup';const FEE=3.99;
+const cust=store.get('dine-cust',null);
+if(cust){['on','oph','oem','oad','oapt','opc'].forEach(k=>{if(cust[k])$(k).value=cust[k]})}
+const sub=()=>cart.reduce((s,c)=>s+c.q*priceOf(c),0);
+function renderCheckout(){
+  const fee=OT==='delivery'?FEE:0;
+  $('t2sub').textContent=usd(sub());$('tdel').hidden=!fee;$('t2tot').textContent=usd(sub()+fee);
+  $('oaddr').hidden=OT!=='delivery';$('otbl').hidden=OT!=='dinein';
+  $('otl').textContent=OT==='delivery'?'Deliver':OT==='dinein'?'Ready by':'Pick up time';
+  $('ogo').textContent=`Place order · ${usd(sub()+fee)}`;
+}
+const step=n=>{$('cart').classList.toggle('step2',n===2);$('ctitle').textContent=n===2?'Checkout':'Your order';if(n===2)renderCheckout()};
+$('cnext').addEventListener('click',()=>{if(cart.length)step(2)});
+$('cback').addEventListener('click',()=>step(1));
+$('otype').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;OT=b.dataset.t;[...$('otype').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('oerr').textContent='';renderCheckout()});
+function fail(msg,id){$('oerr').textContent=msg;$(id).focus();$(id).closest('label').classList.add('bad');setTimeout(()=>$(id).closest('label').classList.remove('bad'),1600)}
 $('ogo').addEventListener('click',()=>{
-  const name=$('on').value.trim();
-  if(!name){$('oerr').textContent='Add a name so we can call you at the counter.';$('on').focus();return}
+  const v=k=>$(k).value.trim();
+  const name=v('on'),ph=v('oph'),em=v('oem');
+  if(!cart.length)return;
+  if(name.length<2)return fail('Add your full name so we know whose order it is.','on');
+  if(ph.replace(/\D/g,'').length<7)return fail('Add a phone number we can reach you on.','oph');
+  if(em&&!/^\S+@\S+\.\S+$/.test(em))return fail('That email address looks incomplete.','oem');
+  if(OT==='delivery'&&v('oad').length<5)return fail('Add the street address for delivery.','oad');
+  if(OT==='delivery'&&!v('opc'))return fail('Add the postcode for delivery.','opc');
   $('oerr').textContent='';
-  const n=cart.reduce((s,c)=>s+c.q,0),t=cart.reduce((s,c)=>s+c.q*priceOf(c),0);
-  $('obrew').textContent=`${n} item${n>1?'s':''} · ${usd(t)}`;
+  if($('orem').checked)store.set('dine-cust',{on:name,oph:ph,oem:em,oad:v('oad'),oapt:v('oapt'),opc:v('opc')});else{try{localStorage.removeItem('dine-cust')}catch(e){}}
+  const n=cart.reduce((s,c)=>s+c.q,0),st=sub(),fee=OT==='delivery'?FEE:0,t=st+fee;
+  const when=$('ot').value,asap=when==='As soon as possible';
+  const tl={pickup:'Pick up',dinein:'Dine in',delivery:'Delivery'}[OT];
+  $('obrew').textContent=`${n} item${n>1?'s':''} · ${usd(t)} · ${tl}`;
   $('oname').textContent=name;
-  $('odet').textContent=`${n} item${n>1?'s':''}, ${usd(t)}. Pick up: ${$('ot').value.toLowerCase()==='as soon as possible'?'in about 10 minutes':$('ot').value}.`;
+  $('odet').textContent=OT==='delivery'?(asap?'On its way in about 35 minutes.':`Arriving around ${when}.`):OT==='dinein'?(asap?'Ready at your table in about 10 minutes.':`Ready at your table by ${when}.`):(asap?'Ready at the counter in about 10 minutes.':`Ready for pick up at ${when}.`);
   $('ocode').textContent='ORDER D-'+Math.floor(1000+Math.random()*9000);
-  openCart(false);if(lenis)lenis.stop();
-  const ord=$('ord');ord.classList.remove('flipped');
+  const rows=[['Name',name],['Phone',ph],em&&['Email',em],['Order type',tl],OT==='dinein'&&v('otn')&&['Table',v('otn')],OT==='delivery'&&['Address',[v('oad'),v('oapt'),v('opc')].filter(Boolean).join(', ')],['Time',asap?'As soon as possible':when],v('ono')&&['Note',v('ono')]].filter(Boolean);
+  $('ocust').innerHTML=rows.map(([k,x])=>`<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('');
+  $('oitems').innerHTML=cart.map(c=>{const ot=c.id==='custom'?(c.d||''):optText(c.o);return `<li><span><b>${c.q} × ${esc(labelOf(c))}</b>${ot?`<small>${esc(ot)}</small>`:''}</span><span>${usd(c.q*priceOf(c))}</span></li>`}).join('');
+  $('osum').innerHTML=`<div><dt>Subtotal</dt><dd>${usd(st)}</dd></div>${fee?`<div><dt>Delivery</dt><dd>${usd(fee)}</dd></div>`:''}<div class="grand"><dt>Total</dt><dd>${usd(t)}</dd></div><div><dt>Payment</dt><dd>${OT==='delivery'?'On delivery':'At the counter'}</dd></div>`;
+  openCart(false);step(1);if(lenis)lenis.stop();
+  const ord=$('ord');ord.classList.remove('flipped');ord.querySelector('.back').scrollTop=0;
   const brew=ord.querySelector('.brew'),cl=brew.cloneNode(true);brew.replaceWith(cl);
   $('mod').classList.add('open');
   setTimeout(()=>ord.classList.add('flipped'),RM?100:2600);
